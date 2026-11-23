@@ -4,8 +4,11 @@
 library(dplyr)
 library(tidyr)
 
+# Paths & setup: source setup_paths.R (same folder) ---------------------------
+# Sets repo_root/wd and loads config.json (config, config_path, data_path).
+source(file.path(this.path::this.dir(), "setup_paths.R"))
+
 # Load input & output matrix -------------------------------------------------------
-data_path <- "Emulation/data/"
 output_path <- paste0(data_path, "simulation_data/FR0_PJ_2050_wide.csv")
 formatted_path <- paste0(data_path, "simulation_data/energy_demand_long.csv")
 # edit variable name

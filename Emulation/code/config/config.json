@@ -1,5 +1,15 @@
 {
-    "n_scens": 100,
+    "n_scens": 128,
+    "sampling_method": "sobol",
+
+    "scen_levels_path": "Emulation/data/scenarios/lhc_scenarios.csv",
+
+    "paths": {
+        "repo_root": "",
+        "imported_code": "Emulation/code/imported_code",
+        "uq_file": "Emulation/code/imported_code/UQ/Gasp.R",
+        "data": "Emulation/data"
+    },
 
     "parameters": {
         "heat_rebound": [1.15, 1.6],
@@ -17,4 +27,3 @@
         "heat_tax": [0.5,1.5]
     }
 }
-

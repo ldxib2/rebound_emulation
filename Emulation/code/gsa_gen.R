@@ -1,6 +1,8 @@
 library(mgcv)
 
-setwd('Github/rebound_emulation')
+# Paths & setup: source setup_paths.R (same folder) ---------------------------
+# Sets repo_root/wd and loads config.json (config, config_path, data_path).
+source(file.path(this.path::this.dir(), "setup_paths.R"))
 
 ## ---- Config ----------------------------------------------------------------
 data_path    <- "Emulation/data/predictions/preds_combined_fac.csv"

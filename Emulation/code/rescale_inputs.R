@@ -23,30 +23,15 @@ library(jsonlite)
 library(this.path)
 
 
-# Set up working directory and source imported code ---------------------------------------------------------
+# Paths & setup: source setup_paths.R (same folder) ---------------------------
+# Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
+# and defines source_uq() for the imported UQ code - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "setup_paths.R"))
+source_uq()   # sources Gasp.R from imported_code, then restores wd
 
-script_dir <- this.path::this.dir()
-wd <- dirname(dirname(script_dir))
-# set the working directory as FTT folder
-setwd(wd)
-
-## Source functions taken from other repositories
-## Functons and scripts copied from ExeterUQ https://github.com/BayesExeter/ExeterUQ &
-## https://github.com/JSalter90/UQ
-# source code paths
-uq_path <- "Emulation/code/imported_code/UQ/Gasp.R"
-source(uq_path) ### Created by James Salter
-# reset working dir
-setwd(wd)
-
-# Set up config file & paths ---------------------------------------------------
-
-# import config
-config_path <- "Emulation/code/config/config.json"
-config <- jsonlite::fromJSON(config_path)
+# Set up paths -----------------------------------------------------------------
 
 # main paths TODO: are any unnecessary
-data_path <- "Emulation/data/"
 input_path <- paste0(data_path, "lhc_scenarios.csv")
 #output_path <- paste0(data_path, "emulator_inputs.csv")
 output_path <- paste0(data_path, "cumulative_emissions_clean.csv")

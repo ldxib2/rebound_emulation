@@ -1,6 +1,10 @@
 ## Script for performing global sensitivity analysis (GSA) with existing emulators
 library(mgcv)
 
+# Paths & setup: source setup_paths.R (same folder) ---------------------------
+# Sets repo_root/wd and loads config.json (config, config_path, data_path).
+source(file.path(this.path::this.dir(), "setup_paths.R"))
+
 # Read and wrangle data
 data <- read.csv("Emulation/data/predictions/preds_combined_fac.csv")
 

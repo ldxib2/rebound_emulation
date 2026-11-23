@@ -4,10 +4,15 @@ packages <- c('GenSA', 'far', 'fields', 'lhs', 'maps', 'mco', 'mvtnorm',
               'loo', 'bayesplot','MASS')
 sapply(packages, require, character.only = TRUE, quietly = TRUE)
 
-source("C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/BuildEmulator/AutoLMcode.R")
-source("C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/BuildEmulator/CustomPredict.R")
-source("C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/BuildEmulator/JamesNewDevelopment.R")
-source("C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/BuildEmulator/DannyDevelopment.R")
+# imported_code location: setup_paths.R defines IMPORTED_CODE_DIR when sourced;
+# otherwise fall back to the original hard-coded path.
+if (!exists("IMPORTED_CODE_DIR")) {
+  IMPORTED_CODE_DIR <- "~/ib400/GitHub/rebound_emulation/Emulation/code/imported_code"
+}
+source(file.path(IMPORTED_CODE_DIR, "BuildEmulator/AutoLMcode.R"))
+source(file.path(IMPORTED_CODE_DIR, "BuildEmulator/CustomPredict.R"))
+source(file.path(IMPORTED_CODE_DIR, "BuildEmulator/JamesNewDevelopment.R"))
+source(file.path(IMPORTED_CODE_DIR, "BuildEmulator/DannyDevelopment.R"))
 
 # # Stan files for GP Emulator in Stan
 # tfile_loc = paste(twd, "/BuildEmulator/FitGP.stan", sep = "")

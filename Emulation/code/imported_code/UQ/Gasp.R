@@ -1,10 +1,15 @@
 # From UQ https://github.com/JSalter90/UQ
-source('C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/UQ/rotation_functions.R')
-source('C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/UQ/FastHM.R')
+# imported_code location: setup_paths.R defines IMPORTED_CODE_DIR when sourced;
+# otherwise fall back to a repo-root-relative path (requires wd = repo root).
+if (!exists("IMPORTED_CODE_DIR")) {
+  IMPORTED_CODE_DIR <- "Emulation/code/imported_code"
+}
+source(file.path(IMPORTED_CODE_DIR, 'UQ/rotation_functions.R'))
+source(file.path(IMPORTED_CODE_DIR, 'UQ/FastHM.R'))
 
-# From ExeterUQ https://github.com/BayesExeter/ExeterUQ - edit path to read this
+# From ExeterUQ https://github.com/BayesExeter/ExeterUQ
 twd <- getwd()
-source('C:/Users/ib400/GitHub/FTT_StandAlone/Emulation/code/emulation_code/imported_code/BuildEmulator/BuildEmulator.R')
+source(file.path(IMPORTED_CODE_DIR, 'BuildEmulator/BuildEmulator.R'))
 setwd(twd)
 
 library(RobustGaSP)

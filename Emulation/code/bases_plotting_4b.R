@@ -10,15 +10,11 @@ library(vroom)
 library(ggpattern)
 
 
-# Set up config file & paths --------------------------------------------
-
-script_dir <- this.path::this.dir()
-wd <- dirname(dirname(script_dir))
-# set the working directory as FTT folder
-setwd(wd)
+# Paths & setup: source setup_paths.R (same folder) ---------------------------
+# Sets repo_root/wd and loads config.json (config, config_path, data_path).
+source(file.path(this.path::this.dir(), "setup_paths.R"))
 
 # main paths TODO: are any unnecessary
-data_path <- "Emulation/data/"
 ## Output paths
 preds_dir <- paste0(data_path, "/predictions/")
 
