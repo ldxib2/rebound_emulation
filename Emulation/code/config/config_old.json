@@ -1,0 +1,16 @@
+{
+    "n_scens": 100,
+    "scen_levels_path": "Emulation/data/scenarios/lhc_scenarios.csv",
+    "ranges": {
+        "heat_rebound": [1.15, 1.6],
+        "trans_rebound": [0.5, 1.5],
+        "heat_turnover": [0.05, 0.2],
+        "trans_turnover": [0.13, 0.35],
+        "cr_wind": [-1.244, -0.311],
+        "cr_solar": [-2.784, -0.696],
+        "lead_onshore": [1, 5],
+        "lead_offshore": [1, 5],
+        "lead_solar": [1, 4]
+    }
+}
+
