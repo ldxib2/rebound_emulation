@@ -6,44 +6,41 @@
 # Emulators were trained on rescaled inputs (scenarios/lhc_scenarios_rescaled.csv,
 # params in [0,1]), so a QMC design in the unit cube [0,1]^d IS the full input space.
 #
-# Outputs:
-#   Emulation/data/predictions/qmc_design.csv   - the input design itself
-#   Emulation/data/predictions/preds_qmc.csv    - inputs + prediction (+ sd/CI) per emulator
-#   Emulation/data/figures/qmc_design_dist.png  - marginals of the design
-#   Emulation/data/figures/preds_qmc_dist.png   - prediction distribution per emulator
+# Outputs (under cfg$data_predictions_dir / cfg$data_figures_dir from config.json "paths"):
+#   qmc_design.csv        - the input design itself
+#   preds_qmc.csv         - inputs + prediction (+ sd/CI) per emulator
+#   qmc_design_dist.png   - marginals of the design
+#   preds_qmc_dist.png    - prediction distribution per emulator
 #
 # preds_qmc.csv has the same shape as the other preds_*.csv files
 # (inputs..., prediction, emulator, sample_id) plus pred_sd/lower95/upper95,
 # so plotting_4.R / plots_all.ipynb / gsa_gen.R can read it directly.
 
 # Load libraries ---------------------------------------------------------------
-library(ggplot2)
-library(dplyr)
-library(tidyr)
 library(lhs)        # only used as fallback sampler
-library(jsonlite)
 library(this.path)
+library(tidyverse)
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
 # Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
 # and defines source_uq(), which sources Gasp.R via IMPORTED_CODE_DIR, so the
 # imported files no longer need hard-coded paths edited per machine.
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()
 
 # Paths ------------------------------------------------------------------------
-input_path_rescaled <- paste0(data_path, "scenarios/lhc_scenarios_rescaled.csv")
-emul_path           <- paste0(data_path, "emulators/single/")
-design_dir          <- paste0(data_path, "designs/")
-output_dir          <- paste0(data_path, "predictions/")
-figures_path        <- paste0(data_path, "figures/")
+input_path_rescaled <- file.path(cfg$data_scenarios_dir, "lhc_scenarios_rescaled.csv")
+emul_path           <- cfg$data_emulators_single_dir
+design_dir          <- cfg$data_designs_dir
+output_dir          <- cfg$data_predictions_dir
+figures_path        <- cfg$data_figures_dir
 
 invisible(lapply(c(output_dir, figures_path), function(p) {
   if (!dir.exists(p)) dir.create(p, recursive = TRUE)
 }))
 
 # ---- KNOBS: edit these --------------------------------------------------------
-design_method        <- "QMC"       # "QMC" (Sobol) or "LHS"
+design_method        <- "LHS"       # "QMC" (Sobol) or "LHS"
 n_design             <- 2^17        # points; use a power of 2 for QMC (2^14 for a quick test)
 seed_design          <- 31          # seed for scrambling / LHS
 emulator_uncertainty <- "NO"        # "NO" = emulator mean; "YES" = sample N(mean, sd)
@@ -55,8 +52,9 @@ out_design    <- paste0(tag, "_design.csv")             # qmc_design.csv / lhs_d
 # -------------------------------------------------------------------------------
 
 # Input parameter names (drop scenario id)
+id <- cfg$vars$id_col
 input_df_rescaled <- read.csv(input_path_rescaled)
-params <- setdiff(names(input_df_rescaled), "scenario")
+params <- setdiff(names(input_df_rescaled), id)
 d <- length(params)
 
 # Design in the unit cube -------------------------------------------------------
@@ -106,7 +104,7 @@ ggsave(paste0(figures_path, tag, "_design_dist.png"), p, width = 8, height = 6, 
 
 # Emulator selection ------------------------------------------------------------
 # default: all single-output emulators in emulators/single/; restrict e.g.:
-emulator_selections <- c("em_RB_GtCO2") #, "em_No_RB_GtCO2", "em_Diff_GtCO2")
+emulator_selections <- c("em_Diff_GtCO2", "em_Diff_EngDem_PJ", "em_Diff_GDP") #, "em_No_RB_GtCO2", "em_Diff_GtCO2")
 #emulator_selections <- tools::file_path_sans_ext(list.files(emul_path, pattern = "\\.rds$"))
 
 # Predict at every QMC point for every emulator ---------------------------------
@@ -132,7 +130,7 @@ for (selection in emulator_selections) {
     lower95    = pred$lower95,
     upper95    = pred$upper95,
     emulator   = selection,
-    sample_id  = seq_len(nrow(qmc_design))
+    sample_id  = seq_len(nrow(design))
   )
 }
 

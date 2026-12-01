@@ -3,57 +3,35 @@
 ## TODO refine set up code
 # Load libraries ----
 
-library(R.matlab)
-library(ggplot2)
-library(reshape2)
-library(viridis)
-library(cowplot)
-library(fields)
-library(dplyr)
-library(scales)
-library(reshape2)
-library(tidyverse)
-library(gtools)
-library(Matrix)
-library(patchwork)
-library(tidyr)
-library(lhs)
-library(stargazer)
-library(jsonlite)
 library(this.path)
 
-
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
-# and defines source_uq() for the imported UQ code - see setup_paths.R header.
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) and defines source_uq()
+# for the imported UQ code - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()   # sources Gasp.R from imported_code, then restores wd
 
 # Set up paths -----------------------------------------------------------------
 
 # main paths TODO: are any unnecessary
-input_path <- paste0(data_path, "lhc_scenarios.csv")
-#output_path <- paste0(data_path, "emulator_inputs.csv")
-output_path <- paste0(data_path, "cumulative_emissions_clean.csv")
-
-
-input_path_rescaled <- paste0(substr(input_path, 1, nchar(input_path)-4), "_rescaled.csv")
+input_path <- cfg$data_scen_levels
+input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
 ## load input
 input_df <- read.csv(input_path)
 #input_df_rescaled <- read.csv(input_path_rescaled)
 
-
 # Normalise inputs (only first time, after use input_df_rescaled) MOVE TO SEPERATE SCRIPT?--------------------------------------------------------
 
+id <- cfg$vars$id_col
 # get input names and remove scenario numbers
-col_names <- names(input_df[2:length(names(input_df))])
+col_names <- names(input_df)
 # categorical vars which don't need normalising
-vars_ignore <- c("scenario", "reb_switch")
+vars_ignore <- c(id) #, "reb_switch")
 col_names <- col_names[!col_names %in% vars_ignore]
 
 # load input parameter ranges and format
-ranges <- lapply(config$ranges, function(x) list(min = x[1], max = x[2]))
+ranges <- lapply(cfg$parameters, function(x) list(min = x[1], max = x[2]))
 
 # Copy input_df for rescaling
 input_df_rescaled <- input_df

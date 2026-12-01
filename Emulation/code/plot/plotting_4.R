@@ -11,12 +11,12 @@ library(ggpattern)
 
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd and loads config.json (config, config_path, data_path).
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 
 # main paths TODO: are any unnecessary
 ## Output paths
-output_dir <- paste0(data_path, "/predictions/")
+output_dir <- cfg$data_predictions_dir
 
 # Prediction file names EDIT FOR PLOT DATA
 pw_preds <- "preds_GBL_pw_fixed.csv"
@@ -172,7 +172,7 @@ p <- df_gbl %>%
   )
 
 # Save to figures folder - FIG 4
-ggsave(paste0(data_path, "figures/emiss_gbl.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "emiss_gbl.png"), p, 
        width = 10, height = 8, dpi = 100)
 
 
@@ -390,7 +390,7 @@ p <- ggplot(tech_df_plot) +
   )
 
 # save 
-ggsave(paste0(data_path, "figures/capacity_in_fig5.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "capacity_in_fig5.png"), p, 
        width = 10, height = 8, dpi = 100)
 
 
@@ -517,7 +517,7 @@ p <- df_in %>%
     panel.spacing.x = unit(0.5, "lines")
 )
 
-ggsave(paste0(data_path, "figures/emiss_in_fig6.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "emiss_in_fig6.png"), p, 
        width = 10, height = 8, dpi = 100)
 
 
@@ -655,7 +655,7 @@ p <- ggplot(plot_df,
   )
 
 # save
-ggsave(paste0(data_path, "figures/robustness_in_fig7.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "robustness_in_fig7.png"), p, 
        width = 10, height = 8, dpi = 100)
 
 

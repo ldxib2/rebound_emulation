@@ -6,24 +6,24 @@ library(tidyr)
 library(lhs)
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
-# and defines source_uq() for the imported UQ code - see setup_paths.R header.
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) and defines source_uq()
+# for the imported UQ code - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()   # sources Gasp.R from imported_code, then restores wd
 
 # Set up paths -----------------------------------------------------------------
 
 # main paths TODO: are any unnecessary
-scen_path <- paste0(data_path, "scenarios/")
-input_path <- config$scen_levels_path
-input_path_rescaled <- paste0(substr(input_path, 1, nchar(input_path)-4), "_rescaled.csv")
+scen_path <- cfg$data_scenarios_dir
+input_path <- cfg$data_scen_levels
+input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
 
 # Data paths
-emul_path <- "Emulation/data/emulators/single/"
+emul_path <- cfg$data_emulators_single_dir
 
 ## Output paths
-output_dir <- paste0(data_path, "/predictions/")
+output_dir <- cfg$data_predictions_dir
 
 # Scenario file names
 output_scenarios_gbl <- "input_dfs_GBL_lhs.RData" 
@@ -53,7 +53,7 @@ emulator_uncertainty <- "NO" # "YES"
 
 ### Global
 # List of emulator selections to run
-emulators_all <- tools::file_path_sans_ext(list.files(paste0(data_path, "emulators/single/")))
+emulators_all <- tools::file_path_sans_ext(list.files(cfg$data_emulators_single_dir))
 emulator_selections <- emulators_all
 
 
@@ -145,7 +145,7 @@ p <- ggplot(df_long, aes(x = value)) +
   labs(title = "Distribution of Sampled Variables", x = "Value", y = "Count")
 p
 # Save to figures folder
-ggsave(paste0(data_path, "/figures/scen_input_dist_GBL.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "scen_input_dist_GBL.png"), p, 
        width = 8, height = 6, dpi = 100)
 
 

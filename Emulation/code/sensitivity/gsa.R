@@ -2,11 +2,11 @@
 library(mgcv)
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd and loads config.json (config, config_path, data_path).
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 
 # Read and wrangle data
-data <- read.csv("Emulation/data/predictions/preds_combined_fac.csv")
+data <- read.csv(file.path(cfg$data_predictions_dir, "preds_combined_fac.csv"))
 
 # subset and remove factors
 set.seed(123) #With 1000 rows and many tensor terms, 
@@ -42,7 +42,7 @@ b <- bam(f, data = samp, method = "fREML", discrete = TRUE,
 n <- gam(f, data = samp, method = "REML", select = TRUE,
         control = gam.control(trace = TRUE))
 
-n <- readRDS("Emulation/data/emulators/gam_model.rds")
+n <- readRDS(file.path(cfg$data_emulators_dir, "gam_model.rds"))
 # check model fit
 summary(b)$r.sq        # adjusted R-squared
 summary(b)$dev.expl    # deviance explained
@@ -58,8 +58,8 @@ approx_sobol <- sapply(term_hat, var) / var(yhat)
 S_gam <- sobol(n)   # gam
 S_bam <- sobol(m)   # bam
 
-m <- readRDS("Emulation/data/emulators/bam_model.rds")
-n <- readRDS("Emulation/data/emulators/gam_model.rds")
+m <- readRDS(file.path(cfg$data_emulators_dir, "bam_model.rds"))
+n <- readRDS(file.path(cfg$data_emulators_dir, "gam_model.rds"))
 
 
 # put both indices side by side
@@ -123,5 +123,5 @@ plot(n, select = top[1])
 # diagnostics
 gam.check(b) # residual plots and k-index / edf table for each term
 
-saveRDS(m, file = "Emulation/data/emulators/bam_model.rds")
-saveRDS(n, file = "Emulation/data/emulators/gam_model.rds")
+saveRDS(m, file = file.path(cfg$data_emulators_dir, "bam_model.rds"))
+saveRDS(n, file = file.path(cfg$data_emulators_dir, "gam_model.rds"))

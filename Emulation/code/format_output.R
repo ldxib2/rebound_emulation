@@ -5,12 +5,12 @@ library(dplyr)
 library(tidyr)
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd and loads config.json (config, config_path, data_path).
+# Sets cfg (all absolute paths + config.json blocks) - see setup_paths.R header.
 source(file.path(this.path::this.dir(), "setup_paths.R"))
 
 # Load input & output matrix -------------------------------------------------------
-output_path <- paste0(data_path, "simulation_data/FR0_PJ_2050_wide.csv")
-formatted_path <- paste0(data_path, "simulation_data/energy_demand_long.csv")
+output_path <- file.path(cfg$data_sim_dir, "FR0_PJ_2050_wide.csv")
+formatted_path <- file.path(cfg$data_sim_dir, "energy_demand_long.csv")
 # edit variable name
 output_var <- "EngDem"
 

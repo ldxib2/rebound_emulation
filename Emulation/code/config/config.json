@@ -1,14 +1,31 @@
 {
-    "n_scens": 128,
+    "n_scens": 144,
     "sampling_method": "sobol",
-
-    "scen_levels_path": "Emulation/data/scenarios/lhc_scenarios.csv",
 
     "paths": {
         "repo_root": "",
-        "imported_code": "Emulation/code/imported_code",
-        "uq_file": "Emulation/code/imported_code/UQ/Gasp.R",
-        "data": "Emulation/data"
+        "code_dir": "Emulation/code/",
+        "data_dir": "Emulation/data/",
+
+        "code_config_file": "config/config.json",
+        "code_imported_code_dir": "imported_code",
+        "code_uq_file": "imported_code/UQ/Gasp.R",
+        "code_data_outputs_dir": "plot/data_outputs",
+
+        "data_scenarios_dir": "scenarios",
+        "data_scen_levels": "scenarios/lhc_scenarios.csv",
+        "data_sim_dir": "simulation_data/",
+        "data_sim_input": "simulation_data/raw_data_wide.csv",
+        "data_designs_dir": "designs/",
+        "data_bases_dir": "bases/",
+        "data_emulators_dir": "emulators/",
+        "data_emulators_single_dir": "emulators/single/",
+        "data_emulators_bases_dir": "emulators/bases/",
+        "data_predictions_dir": "predictions/",
+        "data_figures_dir": "figures/",
+        "data_validation_dir": "validation/",
+        "data_validation_plots_dir": "validation/plots/",
+        "data_validation_models_dir": "validation/models"
     },
 
     "parameters": {
@@ -19,11 +36,12 @@
         "cr_wind": [-1.244, -0.311],
         "cr_solar": [-2.784, -0.696],
         "lead_onshore": [1, 5],
-        "lead_solar": [1, 4],
-        "carbon_tax": [0.5, 1.5],
-        "coal_phase_out": [2040, 2099],
-        "heatpump_sub": [0, 0.8],
-        "heat_regs": [0.5,1.5],
-        "heat_tax": [0.5,1.5]
+        "lead_offshore": [1, 5],
+        "lead_solar": [1, 4]
+    },
+
+    "vars": {
+        "id_col": "scenario",
+        "sampler": "LHS"
     }
 }

@@ -22,25 +22,24 @@ library(this.path)
 
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
-# and defines source_uq() for the imported UQ code - see setup_paths.R header.
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) and defines source_uq()
+# for the imported UQ code - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()   # sources Gasp.R from imported_code, then restores wd
 
 # main paths TODO: are any unnecessary
-sim_data <- paste0(data_path, "simulation_data/")
-input_path <- paste0(data_path, "lhc_scenarios.csv")
-#output_path <- paste0(data_path, "emulator_inputs.csv")
-output_path <- paste0(sim_data, "raw_data_wide.csv")
-format_path <- paste0(sim_data, "raw_data_long.csv")
+sim_data <- cfg$data_sim_dir
+input_path <- cfg$data_scen_levels
+output_path <- file.path(sim_data, "raw_data_wide.csv")
+format_path <- file.path(sim_data, "raw_data_long.csv")
 
 
-input_path_rescaled <- paste0(substr(input_path, 1, nchar(input_path)-4), "_rescaled.csv")
+input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
 # Data paths
-emul_path <- paste0(data_path, "emulators/")
-valid_plot_path <- paste0(data_path, "validation/plots/")
-valid_model_path <- paste0(data_path, "validation/models/")
+emul_path <- cfg$data_emulators_dir
+valid_plot_path <- cfg$data_validation_plots_dir
+valid_model_path <- cfg$data_validation_models_dir
 
 # create dirs if doesn't exist
 paths <- c(emul_path, valid_plot_path, valid_model_path)

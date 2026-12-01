@@ -8,24 +8,24 @@ library(reshape2)
 library(dplyr)
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
-# and defines source_uq() for the imported UQ code - see setup_paths.R header.
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) and defines source_uq()
+# for the imported UQ code - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()   # sources Gasp.R from imported_code, then restores wd
 
 # Set up paths ---------------------------------------------------
 
 # main paths TODO: are any unnecessary
-input_path <- config$scen_levels_path
-input_path_rescaled <- paste0(substr(input_path, 1, nchar(input_path)-4), "_rescaled.csv")
+input_path <- cfg$data_scen_levels
+input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
 
 # Data paths
-emul_path <- "Emulation/data/emulators/"
-bases_path <- paste0(data_path, "bases/")
+emul_path <- cfg$data_emulators_dir
+bases_path <- cfg$data_bases_dir
 
 ## Output paths
-output_dir <- paste0(data_path, "/predictions/")
+output_dir <- cfg$data_predictions_dir
 
 # Scenario file names
 output_scenarios_gbl <- "input_dfs_GBL_lhs.RData" 
@@ -174,7 +174,7 @@ p <- ggplot(df_long, aes(x = value)) +
   theme_minimal() +
   labs(title = "Distribution of Sampled Variables (India)", x = "Value", y = "Count")
 # Save to figures folder
-ggsave(paste0(data_path, "/figures/scen_input_dist_GBL.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "scen_input_dist_GBL.png"), p, 
        width = 8, height = 6, dpi = 100)
 
 
@@ -250,7 +250,7 @@ process_batch <- function(emulator_selections, input_dfs, output_file) {
 
 # Execute -----------------------------------------------------------------
 
-process_batch(output_vars, input_dfs, output_file = paste0(data_path, "predictions/bases_preds_lhc.csv")) 
+process_batch(output_vars, input_dfs, output_file = file.path(cfg$data_predictions_dir, "bases_preds_lhc.csv")) 
 
 
 # Developments ------------------------------------------------------------

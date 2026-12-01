@@ -7,25 +7,24 @@ library(emtools)
 
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd, loads config.json (config, config_path, data_path, uq_path)
-# and defines source_uq() for the imported UQ code - see setup_paths.R header.
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) and defines source_uq()
+# for the imported UQ code - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()   # sources Gasp.R from imported_code, then restores wd
 
 # Set up paths -----------------------------------------------------------------
-# main paths TODO: are any unnecessary
-input_path <- paste0(data_path, "lhc_scenarios.csv")
-output_path <- paste0(data_path, "emulator_inputs.csv")
+# all paths from cfg (config.json "paths" block, resolved absolute)
+input_path <- cfg$data_scen_levels
+output_path <- file.path(cfg$data_sim_dir, "emulator_inputs.csv")
 
-
-input_path_rescaled <- paste0(substr(input_path, 1, nchar(input_path)-4), "_rescaled.csv")
+input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
 # Data paths
-emul_path <- "Emulation/data/emulators/"
-valid_plot_path <- "Emulation/data/validation/plots/"
-valid_model_path <- "Emulation/data/validation/models/"
-figures_path <- "Emulation/data/figures/"
-output_dir <- "Emulation/data/predictions/"
+emul_path <- cfg$data_emulators_dir
+valid_plot_path <- cfg$data_validation_plots_dir
+valid_model_path <- cfg$data_validation_models_dir
+figures_path <- cfg$data_figures_dir
+output_dir <- cfg$data_predictions_dir
 
 # create dirs if doesn't exist
 paths <- c(emul_path, valid_plot_path, valid_model_path, figures_path, output_dir)

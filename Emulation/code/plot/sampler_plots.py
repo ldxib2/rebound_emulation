@@ -7,14 +7,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import qmc
 
-# Run from the project root: paths resolve against the current working
-# directory (not this file's location), and the root is put on sys.path so
-# imports work no matter where this script lives.
-ROOT = Path.cwd()
-sys.path.insert(0, str(ROOT))
+# Paths resolve relative to this file, not the cwd, so the script works from
+# anywhere. sample.py lives in the sibling design/ folder.
+CODE_DIR = Path(__file__).resolve().parent.parent            # Emulation/code
+REPO_ROOT = CODE_DIR.parent.parent                            # rebound_emulation
+ROOT = REPO_ROOT
+sys.path.insert(0, str(CODE_DIR / "design"))                  # for `from sample import ...`
 
-# Re-use the sampler code from the sampling script (assumed to be sample.py
-# in the root; if it lives in a subfolder, use e.g. `from src.sample import ...`)
+# Re-use the sampler code from Emulation/code/design/sample.py
 from sample import SAMPLERS, generate_sample
 
 
@@ -86,18 +86,34 @@ def pairs_plot(data, names, lower, upper, title, out_path, bins=10):
 
 def main():
     parser = argparse.ArgumentParser(description="Pairs plots per sampling method.")
-    parser.add_argument("--config", default="Emulation/code/config/config.json")
+    parser.add_argument("--config", default=str(CODE_DIR / "config" / "config.json"))
     parser.add_argument("--methods", nargs="+", default=list(SAMPLERS),
                         choices=list(SAMPLERS))
-    parser.add_argument("--outdir", default="data_outputs")
+    parser.add_argument("--outdir", default=None,
+                        help="Output directory for the pairs plots. "
+                             "Default: paths.code_data_outputs_dir from config.json.")
     args = parser.parse_args()
 
     config_path = ROOT / args.config
-    outdir = ROOT / args.outdir
-    outdir.mkdir(parents=True, exist_ok=True)
-
     with open(config_path) as f:
         config = json.load(f)
+
+    # Build absolute paths from the modular config entries, from the root down:
+    # repo_root -> main folders (code_dir / data_dir) -> code_* / data_* children.
+    paths = config["paths"]
+    code_dir_cfg = ROOT / paths["code_dir"]
+    data_dir_cfg = ROOT / paths["data_dir"]
+
+    def resolve_path(key):
+        p = paths[key]
+        if key.startswith("code_"):
+            return code_dir_cfg / p
+        if key.startswith("data_"):
+            return data_dir_cfg / p
+        return ROOT / p
+
+    outdir = ROOT / args.outdir if args.outdir else resolve_path("code_data_outputs_dir")
+    outdir.mkdir(parents=True, exist_ok=True)
 
     n_scens = config["n_scens"]
     parameters = config["parameters"]

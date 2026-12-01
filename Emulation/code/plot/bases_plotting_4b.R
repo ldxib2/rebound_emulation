@@ -11,12 +11,12 @@ library(ggpattern)
 
 
 # Paths & setup: source setup_paths.R (same folder) ---------------------------
-# Sets repo_root/wd and loads config.json (config, config_path, data_path).
-source(file.path(this.path::this.dir(), "setup_paths.R"))
+# Sets cfg (all absolute paths + config.json blocks) - see setup_paths.R header.
+source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 
 # main paths TODO: are any unnecessary
 ## Output paths
-preds_dir <- paste0(data_path, "/predictions/")
+preds_dir <- cfg$data_predictions_dir
 
 # Prediction file names EDIT FOR PLOT DATA
 bases_preds <- "bases_preds_lhc.csv"
@@ -157,7 +157,7 @@ df_sampled <- df |>
   ) 
 p
 # Save to figures folder - FIG 4
-ggsave(paste0(data_path, "figures/emiss_gbl.png"), p, 
+ggsave(file.path(cfg$data_figures_dir, "emiss_gbl.png"), p, 
        width = 10, height = 8, dpi = 100)
 
 
