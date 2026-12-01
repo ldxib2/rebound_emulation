@@ -1,12 +1,12 @@
-# Emulation/code/predict/predict_plot_grids.R ----------------------------------
+# src/predict/pred_plots.R ---------------------------------------------------------
 # Predictions needed by the Python plotting script
-# Emulation/code/plot/plot_predictions.py -- the drop-in Python replacement for
+# src/plot/plot_preds.py -- the drop-in Python replacement for
 # plot_sobol.py, which tried to evaluate the R .rds emulators from Python.
 #
 # The .rds emulators can only be evaluated in R (readRDS + PredictGasp, see
 # imported_code/UQ/Gasp.R), so this script pre-computes EVERY emulator
 # prediction the plots need, on the exact grids the plots use, and writes them
-# as CSVs to Emulation/data/predictions/:
+# as CSVs to data/predictions/:
 #
 #   plot_bg_lhs.csv             - LHS background sample used to marginalise the
 #                                 partial-dependence plot (bg_id + ACTIVE[-1])
@@ -22,11 +22,11 @@
 #                                 emissions KDE plot; only when make_combined)
 #
 # The Sobol-index CSV behind the bar chart (1_sobol_bar.png) is NOT produced
-# here: it is written by sensitivity/gsa_gen.R to the figures dir and read
+# here: it is written by sensitivity/sa_global.R to the figures dir and read
 # directly by the Python script.
 #
 # Usage:
-#   Rscript Emulation/code/predict/predict_plot_grids.R
+#   Rscript src/predict/pred_plots.R
 # -------------------------------------------------------------------------------
 
 library(lhs)
@@ -45,7 +45,7 @@ emulator_selections <- tools::file_path_sans_ext(
 emulator_selections <- emulator_selections[c(1:3)]
 
 # The three inputs the plots vary (rescaled 0-1 space); every other input is
-# held at ref_value. KEEP IN SYNC with ACTIVE in plot_predictions.py.
+# held at ref_value. KEEP IN SYNC with ACTIVE in plot_preds.py.
 ACTIVE    <- c("trans_turnover", "trans_rebound", "heat_rebound")
 var_pd    <- ACTIVE[1]   # x-axis of the partial-dependence plot & scenario lines
 var_map_x <- ACTIVE[2]   # x-axis of the interaction heatmap / uncertainty map
@@ -60,7 +60,7 @@ n_map       <- 40                       # points per axis on the 2-D grid
 scen_levels <- c(0, 1)         # levels of var_map_x for the scenario lines
 
 make_combined <- TRUE                   # also write plot_combined_preds.csv
-n_iterations  <- 20000                  # LHS size per fixed rebound scenario (as in prediction_3.R)
+n_iterations  <- 20000                  # LHS size per fixed rebound scenario (as in pred.R)
 seed_scen     <- 1
 # -------------------------------------------------------------------------------
 
@@ -205,8 +205,9 @@ message("Wrote plot_pd_preds.csv, plot_interaction_preds.csv, plot_scenario_pred
         output_dir)
 
 # ---- Combined scenario predictions (input for the plots_all.ipynb KDE plot) ----
-# Same global design as prediction_3.R: rebound params on a 0 / 0.5 / 1 grid,
-# power params LHS-sampled; then the policy factors from plotting_4.R are added.
+# Same global design as pred.R: rebound params on a 0 / 0.5 / 1 grid,
+# power params LHS-sampled; then the policy factors from the original
+# plotting_4.R (now archived in Emulation/4_chop/) are added.
 if (make_combined) {
 
   add_policy_factors <- function(df) {

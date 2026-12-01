@@ -5,9 +5,9 @@ packages <- c('GenSA', 'far', 'fields', 'lhs', 'maps', 'mco', 'mvtnorm',
 sapply(packages, require, character.only = TRUE, quietly = TRUE)
 
 # imported_code location: setup_paths.R defines IMPORTED_CODE_DIR when sourced;
-# otherwise fall back to the original hard-coded path.
+# otherwise fall back to a repo-root-relative path (requires wd = repo root).
 if (!exists("IMPORTED_CODE_DIR")) {
-  IMPORTED_CODE_DIR <- "~/ib400/GitHub/rebound_emulation/Emulation/code/imported_code"
+  IMPORTED_CODE_DIR <- "src/imported_code"
 }
 source(file.path(IMPORTED_CODE_DIR, "BuildEmulator/AutoLMcode.R"))
 source(file.path(IMPORTED_CODE_DIR, "BuildEmulator/CustomPredict.R"))

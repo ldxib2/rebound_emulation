@@ -152,7 +152,7 @@ ggsave(file.path(cfg$data_figures_dir, "scen_input_dist_GBL.png"), p,
 # Emulator predictions - GLOBAL ---------------------------------------------
 
 # Reload fileinput_dfs <- readRDS(paste0(output_dir, output_scenarios_gbl))
-#input_dfs <- readRDS("C:/Users/ib400/Github/FTT_StandAlone/Emulation/data/predictions/input_dfs_GBL_emiss.RData")
+#input_dfs <- readRDS(file.path(cfg$data_predictions_dir, "input_dfs_GBL_emiss.RData"))
 
 # combine into df
 all_inputs_df <- do.call(rbind, input_dfs)

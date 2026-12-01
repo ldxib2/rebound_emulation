@@ -4,22 +4,22 @@ Python plotting for the FTT-E3ME rebound emulator predictions.
 Drop-in Python replacement for plot_sobol.py (which tried to call the R .rds
 emulators directly and therefore could never run) plus the plots from
 plots_all.ipynb. All emulator predictions are pre-computed in R by
-Emulation/code/predict/predict_plot_grids.R; this script only reads CSVs and
+src/predict/pred_plots.R; this script only reads CSVs and
 draws -- no R bridge, no .rds access.
 
 Usage:
-    python Emulation/code/plot/plot_predictions.py [--emulator em_Diff_GDP]
+    python src/plot/plot_preds.py [--emulator em_Diff_GDP]
 
-Inputs (paths resolved from Emulation/code/config/config.json):
-    Emulation/data/predictions/plot_pd_preds.csv        <- predict_plot_grids.R
-    Emulation/data/predictions/plot_interaction_preds.csv
-    Emulation/data/predictions/plot_scenario_preds.csv
-    Emulation/data/predictions/preds_combined_fac.csv   (plots_all.ipynb input;
+Inputs (paths resolved from config/config.json):
+    data/predictions/plot_pd_preds.csv        <- pred_plots.R
+    data/predictions/plot_interaction_preds.csv
+    data/predictions/plot_scenario_preds.csv
+    data/predictions/preds_combined_fac.csv   (plots_all.ipynb input;
         falls back to predictions/plot_combined_preds.csv, see --combined-preds)
-    Emulation/data/figures/<emulator>_*_sobol_indices.csv   (from sensitivity/gsa_gen.R)
-    Emulation/data/scenarios/lhc_scenarios_rescaled.csv     (training design points)
+    data/figures/<emulator>_*_sobol_indices.csv   (from sensitivity/sa_global.R)
+    data/scenarios/lhc_scenarios_rescaled.csv     (training design points)
 
-Outputs (written to Emulation/data/figures/python/ so nothing existing is
+Outputs (written to data/figures/python/ so nothing existing is
 overwritten):
     1_sobol_bar.png, 2_partial_dep.png, 3_interaction_heatmap.png,
     4_uncertainty_map.png, 5_scenario_lines.png   (the plot_sobol.py plots)
@@ -41,12 +41,12 @@ import matplotlib.patches as mpatches
 from scipy.stats import gaussian_kde
 
 # Paths resolve relative to this file, not the cwd, so the script works from
-# anywhere (same convention as sampler_plots.py).
-CODE_DIR = Path(__file__).resolve().parent.parent      # Emulation/code
-REPO_ROOT = CODE_DIR.parent.parent                     # repo root
+# anywhere (same convention as the design/ scripts).
+CODE_DIR = Path(__file__).resolve().parent.parent      # src
+REPO_ROOT = CODE_DIR.parent                             # repo root
 
 # The three inputs varied on the plot grids -- KEEP IN SYNC with the KNOBS in
-# Emulation/code/predict/predict_plot_grids.R
+# src/predict/pred_plots.R
 ACTIVE = ["trans_turnover", "trans_rebound", "heat_rebound"] #TODO gen. determine from
 VAR_PD = ACTIVE[0]      # x-axis of the partial-dependence plot & scenario lines
 VAR_MAP_X = ACTIVE[1]   # x-axis of the interaction heatmap / uncertainty map
@@ -83,13 +83,13 @@ def load_emulator_preds(preds_dir: Path, filename: str, emulator: str) -> pd.Dat
     return df[df["emulator"] == emulator]
 
 
-# ---- 1. Sobol bar chart (input CSV from sensitivity/gsa_gen.R) -----------------
+# ---- 1. Sobol bar chart (input CSV from sensitivity/sa_global.R) ----------------
 def plot_sobol_bar(fig_dir: Path, emulator: str, outdir: Path) -> None:
     cands = sorted(fig_dir.glob(f"{emulator}_*_sobol_indices.csv"))
     if not cands:
         raise FileNotFoundError(
             f"no {emulator}_*_sobol_indices.csv in {fig_dir} - "
-            "run sensitivity/gsa_gen.R first")
+            "run sensitivity/sa_global.R first")
     sobol_csv = next((c for c in cands if "QMC" in c.name.upper()), cands[0])
     print(f"sobol indices: {sobol_csv}")
     sobol = pd.read_csv(sobol_csv)
@@ -191,7 +191,7 @@ def plot_emissions_kde(combined_csv: Path, outdir: Path,
         missing = [e for e in ems if e not in set(pd.read_csv(combined_csv, usecols=["emulator"])["emulator"])]
         print(f"emissions KDE: no rows left after filtering {combined_csv.name}"
               + (f" (missing emulators: {missing} - check emulator_selections in "
-                 "predict_plot_grids.R)" if missing else "")
+                 "pred_plots.R)" if missing else "")
               + " - skipping")
         return
 
@@ -244,7 +244,7 @@ def main() -> None:
                          "if present, else predictions/plot_combined_preds.csv")
     args = ap.parse_args()
 
-    with open(CODE_DIR / "config" / "config.json") as f:
+    with open(REPO_ROOT / "config" / "config.json") as f:
         cfg = json.load(f)
     paths = cfg["paths"]
     preds_dir = resolve_path(paths, "data_predictions_dir")
@@ -260,7 +260,7 @@ def main() -> None:
         if not (preds_dir / f).exists():
             raise FileNotFoundError(
                 f"{preds_dir / f} not found - run first:\n"
-                f"  Rscript Emulation/code/predict/predict_plot_grids.R")
+                f"  Rscript src/predict/pred_plots.R")
 
     plot_sobol_bar(fig_dir, args.emulator, outdir)
     plot_partial_dependence(preds_dir, args.emulator, outdir)
@@ -281,7 +281,7 @@ def main() -> None:
         plot_emissions_kde(combined, outdir)
     else:
         print(f"combined predictions not found ({combined}) - skipping the "
-              "emissions KDE; run predict_plot_grids.R with make_combined = TRUE "
+              "emissions KDE; run pred_plots.R with make_combined = TRUE "
               "or pass --combined-preds")
 
 

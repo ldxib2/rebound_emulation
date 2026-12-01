@@ -6,14 +6,14 @@ figures (Sobol bar chart, partial-dependence curves, interaction heatmaps,
 predictive-uncertainty map) to the figures directory.
 
 Usage:
-    python Emulation/code/plot_sobol.py
+    python src/plot/plot_sobol.py
 
-Inputs (paths resolved from the repo root, values from config.json):
-    Emulation/code/config/config.json     -> scen_levels_path, ranges, n_scens
-    Emulation/data/predictions/...        -> sobol indices CSV, predictions CSV
+Inputs (paths resolved from the repo root, values from config/config.json):
+    config/config.json     -> paths, parameters, n_scens
+    data/predictions/...        -> sobol indices CSV, predictions CSV
 
 Outputs:
-    Emulation/data/figures/*.png
+    data/figures/*.png
 
 Notes
 -----
@@ -35,18 +35,18 @@ import matplotlib.pyplot as plt
 rng = np.random.default_rng(0)
 
 # path = config setup
-os.chdir(Path(__file__).resolve().parents[3])   # repo root: this file is in <repo>/Emulation/code/
-cfg = json.load(open("Emulation/code/config/config.json"))
+os.chdir(Path(__file__).resolve().parents[2])   # repo root: this file is in <repo>/src/plot/
+cfg = json.load(open("config/config.json"))
 
-scen_levels = cfg["paths"]["data_scen_levels"]  
+scen_levels = cfg["paths"]["data_scen_levels"]
 data_dir = cfg["paths"]["data_dir"]
-fig_dir = Path(cfg["paths"]["data_dir"]) / cfg["paths"]["data_figures_dir"]    
+fig_dir = Path(cfg["paths"]["data_dir"]) / cfg["paths"]["data_figures_dir"]
 em_selection = "em_Diff_GtCO2"
 
 ranges = {k: tuple(v) for k, v in cfg["parameters"].items()}
 
 # TODO Generalise path
-sobol = pd.read_csv(f"{data_dir}{fig_dir}{em_selection}_sobol_indices.csv")
+sobol = pd.read_csv(fig_dir / f"{em_selection}_sobol_indices.csv")
 
 
 # 1. Sobol bar chart
@@ -58,8 +58,8 @@ ax.barh(sobol["term"][::-1], effect_pct[::-1], color=c[::-1])
 ax.barh(sobol["term"][::-1], (sobol["effect"]*100)[::-1], color=c[::-1])
 ax.set_xlabel("Sobol index (%)"); fig.tight_layout(); fig.savefig(f"{fig_dir}1_sobol_bar.png", dpi=120); plt.close(fig)
 
-# emulators: every trained .rds model under Emulation/data/emulators/
-# (single-output emulators in single/, basis emulators in bases/, gam/bam models at the top level)
+# emulators: every trained .rds model under data/emulators/
+# (single-output emulators in single/, basis emulators in bases/, gam/bam models in gams/)
 emul_dir = Path(cfg["paths"]["data_dir"]) / cfg["paths"]["data_emulators_dir"]
 emulators = sorted(emul_dir.rglob("*.rds")) # rglob searches whole dir
 if not emulators:
@@ -75,14 +75,14 @@ def predict(x1, x2, x3, em=emulator):
     """Evaluate one of the `emulators` (a .rds from data/emulators) at (x1, x2, x3).
 
     The .rds files are R emulator objects, so they are evaluated in R with
-    readRDS() + PredictGasp() -- see Emulation/code/predict/prediction_3_qmc.R,
+    readRDS() + PredictGasp() -- see src/predict/pred_qmc.R,
     which writes each emulator's predictions to
-    Emulation/data/predictions/preds_qmc.csv (column `emulator` == em.stem).
+    data/predictions/preds_qmc.csv (column `emulator` == em.stem).
     """
     raise NotImplementedError(
         f"evaluate {em.name} at ({x1}, {x2}, {x3}): .rds emulators are R objects -- "
         "call readRDS(em) + PredictGasp() through an R bridge (e.g. rpy2), or read "
-        "the pre-computed predictions from Emulation/data/predictions/preds_qmc.csv"
+        "the pre-computed predictions from data/predictions/preds_qmc.csv"
     )
 
 background = rng.uniform(0, 1, size=(170, 3))     # your 170 LHS runs (scaled [0,1])

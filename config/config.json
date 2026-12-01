@@ -1,26 +1,29 @@
 {
     "n_scens": 144,
-    "sampling_method": "sobol",
 
     "paths": {
         "repo_root": "",
-        "code_dir": "Emulation/code/",
-        "data_dir": "Emulation/data/",
+        "config_file": "config/config.json",
+        "code_dir": "src/",
+        "data_dir": "data/",
+        
 
-        "code_config_file": "config/config.json",
         "code_imported_code_dir": "imported_code",
         "code_uq_file": "imported_code/UQ/Gasp.R",
-        "code_data_outputs_dir": "plot/data_outputs",
 
         "data_scenarios_dir": "scenarios",
         "data_scen_levels": "scenarios/lhc_scenarios.csv",
         "data_sim_dir": "simulation_data/",
         "data_sim_input": "simulation_data/raw_data_wide.csv",
         "data_designs_dir": "designs/",
+        "data_design_qmc": "designs/des_qmc.csv",
         "data_bases_dir": "bases/",
         "data_emulators_dir": "emulators/",
         "data_emulators_single_dir": "emulators/single/",
         "data_emulators_bases_dir": "emulators/bases/",
+        "data_emulators_gams_dir": "emulators/gams/",
+        "data_emulators_gams_dir": "emulators/gams/",
+
         "data_predictions_dir": "predictions/",
         "data_figures_dir": "figures/",
         "data_validation_dir": "validation/",
@@ -42,6 +45,8 @@
 
     "vars": {
         "id_col": "scenario",
-        "sampler": "LHS"
+        "sampler_design": "LHS",
+        "sampler_sa": "QMC"
+
     }
 }

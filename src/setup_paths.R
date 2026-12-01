@@ -1,25 +1,27 @@
-# Emulation/code/setup_paths.R ---------------------------------------------------
+# src/setup_paths.R -------------------------------------------------------------
 # Single entry point for path configuration. Source this at the TOP of every
 # script instead of hand-rolled setwd()/source() blocks. Scripts live in
 # subfolders of this dir (design/, plot/, predict/, sensitivity/, train/), so:
 #
 #   source(file.path(this.path::this.dir(), "..", "setup_paths.R"))  # from a subfolder
-#   source(file.path(this.path::this.dir(), "setup_paths.R"))       # from Emulation/code itself
+#   source(file.path(this.path::this.dir(), "setup_paths.R"))       # from src itself
 #
 # All locations are configured ONCE in the "paths" block of
-# Emulation/code/config/config.json as MODULAR entries that are BUILT UP here,
-# from the root down (no duplicated "Emulation/data/..." prefixes in the values):
+# config/config.json (at the repo root) as MODULAR entries that are BUILT UP
+# here, from the root down (no duplicated "data/..." prefixes in the values):
 #   "repo_root": ""                - "" = auto-detect (default), else an absolute path
-#   "code_dir": "Emulation/code",  - the main folders, relative to repo_root
-#   "data_dir": "Emulation/data",
+#   "code_dir": "src/",            - the main folders, relative to repo_root
+#   "data_dir": "data/",
 #   "code_*": ...                  - relative to code_dir, e.g.
-#     "code_config_file": "config/config.json",
+#     "code_imported_code_dir": "imported_code",
 #     "code_uq_file": "imported_code/UQ/Gasp.R",
 #     "code_data_outputs_dir": "plot/data_outputs"
 #   "data_*": ...                  - relative to data_dir, e.g.
-#     "data_sim_dir": "simulation_data",
+#     "data_sim_dir": "simulation_data/",
 #     "data_scen_levels": "scenarios/lhc_scenarios.csv",
-#     "data_predictions_dir": "predictions"
+#     "data_predictions_dir": "predictions/"
+#   any other entry (e.g. "config_file": "config/config.json") is relative to
+#   repo_root - that is where config.json itself now lives.
 #
 # After sourcing, the calling environment gets ONE config object (plus two small
 # extras that the imported code needs):
@@ -44,20 +46,34 @@ cfg <- local({
 
   # Locate this file (works under Rscript, source() and RStudio) -------------------
   # This file may be sourced from scripts in subfolders of the code dir, so after
-  # getting a starting directory, walk up until we find the folder containing both
-  # setup_paths.R and config/config.json (i.e. <repo_root>/Emulation/code).
+  # getting a starting directory, walk up until we find the folder containing
+  # setup_paths.R (i.e. <repo_root>/src).
   find_code_dir <- function(start) {
     d <- normalizePath(start, mustWork = FALSE)
     for (i in seq_len(6)) {
-      if (file.exists(file.path(d, "setup_paths.R")) &&
-          file.exists(file.path(d, "config", "config.json"))) {
+      if (file.exists(file.path(d, "setup_paths.R"))) {
         return(d)
       }
       parent <- dirname(d)
       if (parent == d) break
       d <- parent
     }
-    stop("setup_paths.R: could not locate the code dir (setup_paths.R + config/config.json) from: ", start)
+    stop("setup_paths.R: could not locate the code dir (setup_paths.R) from: ", start)
+  }
+
+  # Repo root auto-detect: the first ancestor of the code dir that contains
+  # config/config.json, i.e. <repo_root> itself (this file lives in <repo_root>/src).
+  find_repo_root <- function(code_dir) {
+    d <- code_dir
+    for (i in seq_len(6)) {
+      if (file.exists(file.path(d, "config", "config.json"))) {
+        return(d)
+      }
+      parent <- dirname(d)
+      if (parent == d) break
+      d <- parent
+    }
+    stop("setup_paths.R: could not locate the repo root (config/config.json) from: ", code_dir)
   }
 
   if (requireNamespace("this.path", quietly = TRUE)) {
@@ -75,17 +91,21 @@ cfg <- local({
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("Package 'jsonlite' is required to read config.json - please install it.")
   }
-  config <- jsonlite::fromJSON(file.path(code_dir, "config", "config.json"))
+  # Bootstrap: read config.json from the auto-detected repo root
+  # (<repo_root>/config/config.json); paths$repo_root can override the root below.
+  repo_root_boot <- find_repo_root(code_dir)
+  config_boot <- file.path(repo_root_boot, "config", "config.json")
+  config <- jsonlite::fromJSON(config_boot)
   paths_cfg <- config$paths
   if (is.null(paths_cfg)) {
     stop("config.json has no \"paths\" block - see the header of setup_paths.R for the expected keys.")
   }
 
   # Repo root: config override, else auto-detect -------------------------------------
-  # This file lives in <repo_root>/Emulation/code, so auto-detect is TWO levels up
-  # from code_dir (dirname(code_dir) would be <repo_root>/Emulation - one too low).
+  # This file lives in <repo_root>/src, so auto-detect is the first ancestor of the
+  # code dir that contains config/config.json (found above as repo_root_boot).
   repo_root <- paths_cfg$repo_root
-  if (is.null(repo_root) || !nzchar(repo_root)) repo_root <- dirname(dirname(code_dir))
+  if (is.null(repo_root) || !nzchar(repo_root)) repo_root <- repo_root_boot
   repo_root <- normalizePath(repo_root, mustWork = TRUE)
 
   # cfg: ONE object with everything ----------------------------------------------------
@@ -112,7 +132,9 @@ cfg <- local({
     }
     cfg[[k]] <- file.path(parent, paths_cfg[[k]])
   }
-  cfg$config_file <- file.path(code_dir, "config", "config.json")  # absolute path to this config.json
+  # absolute path to config.json: normally paths$config_file (resolved against
+  # repo_root in the loop above); fall back to the bootstrap location
+  if (is.null(cfg$config_file)) cfg$config_file <- config_boot
 
   cfg   # <- return value of local(): the one config object
 })
