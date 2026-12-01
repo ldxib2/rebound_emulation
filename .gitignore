@@ -5,7 +5,10 @@ venv/
 repo-analyst/
 
 # Data files (big)
-Emulation/data/predictions/
+data/predictions/
+
+# Emulators
+*.rds
 
 # History files
 .Rhistory
