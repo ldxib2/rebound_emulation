@@ -1,25 +1,10 @@
-"""
-Sobol sensitivity plots for the FTT-E3ME rebound emulator.
+"""Sobol sensitivity plots for the FTT-E3ME rebound emulator.
 
-Reads the Sobol index table and emulator predictions, and writes PNG
-figures (Sobol bar chart, partial-dependence curves, interaction heatmaps,
-predictive-uncertainty map) to the figures directory.
+Writes the Sobol bar chart, partial-dependence, interaction heatmap,
+uncertainty map and scenario-line PNGs to data/figures/. Paths come from
+config/config.json at the repo root, so it can be run from anywhere.
 
-Usage:
-    python src/plot_5/plot_sobol.py
-
-Inputs (paths resolved from the repo root, values from config/config.json):
-    config/config.json     -> paths, parameters, n_scens
-    data/predictions/...        -> sobol indices CSV, predictions CSV
-
-Outputs:
-    data/figures/*.png
-
-Notes
------
-Paths in config.json are relative to the repository root, so the script
-changes directory to the root before use; it can therefore be run from
-anywhere.
+Usage: python src/plot_5/plot_sobol.py
 """
 
 from __future__ import annotations
@@ -72,12 +57,10 @@ for e in emulators:
 emulator = next((e for e in emulators if e.stem == em_selection), emulators[0])
 
 def predict(x1, x2, x3, em=emulator):
-    """Evaluate one of the `emulators` (a .rds from data/emulators) at (x1, x2, x3).
+    """Evaluate a .rds emulator at (x1, x2, x3) -- must be done in R.
 
-    The .rds files are R emulator objects, so they are evaluated in R with
-    readRDS() + PredictGasp() -- see src/predict_4/pred_qmc.R,
-    which writes each emulator's predictions to
-    data/predictions/preds_qmc.csv (column `emulator` == em.stem).
+    See src/predict_4/pred_qmc.R, which writes pre-computed predictions
+    to data/predictions/preds_qmc.csv.
     """
     raise NotImplementedError(
         f"evaluate {em.name} at ({x1}, {x2}, {x3}): .rds emulators are R objects -- "

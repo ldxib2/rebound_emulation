@@ -1,29 +1,10 @@
-"""
-Python plotting for the FTT-E3ME rebound emulator predictions.
+"""Plot emulator predictions from the CSVs written by pred_plots.R.
 
-Drop-in Python replacement for plot_sobol.py (which tried to call the R .rds
-emulators directly and therefore could never run) plus the plots from
-plots_old_source.ipynb. All emulator predictions are pre-computed in R by
-src/predict_4/pred_plots.R; this script only reads CSVs and
-draws -- no R bridge, no .rds access.
+Reads the plot_*.csv prediction files and the Sobol-index CSV (paths from
+config/config.json) and writes the PNG figures to data/figures/python/.
+Run src/predict_4/pred_plots.R first.
 
-Usage:
-    python src/plot_5/plot_preds.py [--emulator em_Diff_GDP]
-
-Inputs (paths resolved from config/config.json):
-    data/predictions/plot_pd_preds.csv        <- pred_plots.R
-    data/predictions/plot_interaction_preds.csv
-    data/predictions/plot_scenario_preds.csv
-    data/predictions/preds_combined_fac.csv   (plots_old_source.ipynb input;
-        falls back to predictions/plot_combined_preds.csv, see --combined-preds)
-    data/figures/<emulator>_*_sobol_indices.csv   (from sensitivity_3/sa_global.R)
-    data/scenarios/lhc_scenarios_rescaled.csv     (training design points)
-
-Outputs (written to data/figures/python/ so nothing existing is
-overwritten):
-    1_sobol_bar.png, 2_partial_dep.png, 3_interaction_heatmap.png,
-    4_uncertainty_map.png, 5_scenario_lines.png   (the plot_sobol.py plots)
-    emiss_gbl.png                                 (the plots_old_source.ipynb KDE plot)
+Usage: python src/plot_5/plot_preds.py [--emulator em_Diff_GDP]
 """
 
 from __future__ import annotations
@@ -73,8 +54,7 @@ def save(fig, outdir: Path, name: str, dpi: int = 120) -> None:
 
 
 def load_emulator_preds(preds_dir: Path, filename: str, emulator: str) -> pd.DataFrame:
-    """Read one of the plot_*.csv files and subset to one emulator (clear error
-    if the emulator is missing, e.g. after restricting emulator_selections in R)."""
+    """Read a plot_*.csv and subset it to one emulator, error if absent."""
     df = pd.read_csv(preds_dir / filename)
     if emulator not in set(df["emulator"]):
         avail = sorted(df["emulator"].unique())
