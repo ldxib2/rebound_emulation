@@ -6,7 +6,7 @@ figures (Sobol bar chart, partial-dependence curves, interaction heatmaps,
 predictive-uncertainty map) to the figures directory.
 
 Usage:
-    python src/plot/plot_sobol.py
+    python src/plot_5/plot_sobol.py
 
 Inputs (paths resolved from the repo root, values from config/config.json):
     config/config.json     -> paths, parameters, n_scens
@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt
 rng = np.random.default_rng(0)
 
 # path = config setup
-os.chdir(Path(__file__).resolve().parents[2])   # repo root: this file is in <repo>/src/plot/
+os.chdir(Path(__file__).resolve().parents[2])   # repo root: this file is in <repo>/src/plot_5/
 cfg = json.load(open("config/config.json"))
 
 scen_levels = cfg["paths"]["data_scen_levels"]
@@ -75,7 +75,7 @@ def predict(x1, x2, x3, em=emulator):
     """Evaluate one of the `emulators` (a .rds from data/emulators) at (x1, x2, x3).
 
     The .rds files are R emulator objects, so they are evaluated in R with
-    readRDS() + PredictGasp() -- see src/predict/pred_qmc.R,
+    readRDS() + PredictGasp() -- see src/predict_4/pred_qmc.R,
     which writes each emulator's predictions to
     data/predictions/preds_qmc.csv (column `emulator` == em.stem).
     """

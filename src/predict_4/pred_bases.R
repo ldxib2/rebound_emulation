@@ -21,7 +21,7 @@ input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.
 
 
 # Data paths
-emul_path <- cfg$data_emulators_dir
+emul_path <- cfg$data_emulators_bases_dir   # em_*_base.rds basis emulators live in emulators/bases/
 bases_path <- cfg$data_bases_dir
 
 ## Output paths
@@ -181,7 +181,7 @@ ggsave(file.path(cfg$data_figures_dir, "scen_input_dist_GBL.png"), p,
 
 # Emulator prediction -----------------------------------------------------
 
-DataBasis_dict <- readRDS(paste0(bases_path, "DataBasis_dict.rds"))
+DataBasis_dict <- readRDS(file.path(cfg$data_designs_dir, "DataBasis_dict.rds"))
 emulator_uncertainty <- "NO"
 
 # # Function to process a batch of input_dfs and save results

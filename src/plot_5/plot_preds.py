@@ -3,27 +3,27 @@ Python plotting for the FTT-E3ME rebound emulator predictions.
 
 Drop-in Python replacement for plot_sobol.py (which tried to call the R .rds
 emulators directly and therefore could never run) plus the plots from
-plots_all.ipynb. All emulator predictions are pre-computed in R by
-src/predict/pred_plots.R; this script only reads CSVs and
+plots_old_source.ipynb. All emulator predictions are pre-computed in R by
+src/predict_4/pred_plots.R; this script only reads CSVs and
 draws -- no R bridge, no .rds access.
 
 Usage:
-    python src/plot/plot_preds.py [--emulator em_Diff_GDP]
+    python src/plot_5/plot_preds.py [--emulator em_Diff_GDP]
 
 Inputs (paths resolved from config/config.json):
     data/predictions/plot_pd_preds.csv        <- pred_plots.R
     data/predictions/plot_interaction_preds.csv
     data/predictions/plot_scenario_preds.csv
-    data/predictions/preds_combined_fac.csv   (plots_all.ipynb input;
+    data/predictions/preds_combined_fac.csv   (plots_old_source.ipynb input;
         falls back to predictions/plot_combined_preds.csv, see --combined-preds)
-    data/figures/<emulator>_*_sobol_indices.csv   (from sensitivity/sa_global.R)
+    data/figures/<emulator>_*_sobol_indices.csv   (from sensitivity_3/sa_global.R)
     data/scenarios/lhc_scenarios_rescaled.csv     (training design points)
 
 Outputs (written to data/figures/python/ so nothing existing is
 overwritten):
     1_sobol_bar.png, 2_partial_dep.png, 3_interaction_heatmap.png,
     4_uncertainty_map.png, 5_scenario_lines.png   (the plot_sobol.py plots)
-    emiss_gbl.png                                 (the plots_all.ipynb KDE plot)
+    emiss_gbl.png                                 (the plots_old_source.ipynb KDE plot)
 """
 
 from __future__ import annotations
@@ -41,12 +41,12 @@ import matplotlib.patches as mpatches
 from scipy.stats import gaussian_kde
 
 # Paths resolve relative to this file, not the cwd, so the script works from
-# anywhere (same convention as the design/ scripts).
+# anywhere (same convention as the design_1/ scripts).
 CODE_DIR = Path(__file__).resolve().parent.parent      # src
 REPO_ROOT = CODE_DIR.parent                             # repo root
 
 # The three inputs varied on the plot grids -- KEEP IN SYNC with the KNOBS in
-# src/predict/pred_plots.R
+# src/predict_4/pred_plots.R
 ACTIVE = ["trans_turnover", "trans_rebound", "heat_rebound"] #TODO gen. determine from
 VAR_PD = ACTIVE[0]      # x-axis of the partial-dependence plot & scenario lines
 VAR_MAP_X = ACTIVE[1]   # x-axis of the interaction heatmap / uncertainty map
@@ -83,13 +83,13 @@ def load_emulator_preds(preds_dir: Path, filename: str, emulator: str) -> pd.Dat
     return df[df["emulator"] == emulator]
 
 
-# ---- 1. Sobol bar chart (input CSV from sensitivity/sa_global.R) ----------------
+# ---- 1. Sobol bar chart (input CSV from sensitivity_3/sa_global.R) ----------------
 def plot_sobol_bar(fig_dir: Path, emulator: str, outdir: Path) -> None:
     cands = sorted(fig_dir.glob(f"{emulator}_*_sobol_indices.csv"))
     if not cands:
         raise FileNotFoundError(
             f"no {emulator}_*_sobol_indices.csv in {fig_dir} - "
-            "run sensitivity/sa_global.R first")
+            "run sensitivity_3/sa_global.R first")
     sobol_csv = next((c for c in cands if "QMC" in c.name.upper()), cands[0])
     print(f"sobol indices: {sobol_csv}")
     sobol = pd.read_csv(sobol_csv)
@@ -169,7 +169,7 @@ def plot_scenario_lines(preds_dir: Path, emulator: str, outdir: Path) -> None:
     save(fig, outdir, "5_scenario_lines.png")
 
 
-# ---- 6. emissions KDE plot from plots_all.ipynb --------------------------------
+# ---- 6. emissions KDE plot from plots_old_source.ipynb --------------------------------
 def plot_emissions_kde(combined_csv: Path, outdir: Path,
                        name: str = "emiss_gbl.png") -> None:
     df = pd.read_csv(combined_csv, low_memory=False)
@@ -260,7 +260,7 @@ def main() -> None:
         if not (preds_dir / f).exists():
             raise FileNotFoundError(
                 f"{preds_dir / f} not found - run first:\n"
-                f"  Rscript src/predict/pred_plots.R")
+                f"  Rscript src/predict_4/pred_plots.R")
 
     plot_sobol_bar(fig_dir, args.emulator, outdir)
     plot_partial_dependence(preds_dir, args.emulator, outdir)

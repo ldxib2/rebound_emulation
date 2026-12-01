@@ -34,8 +34,11 @@ input_path <- cfg$data_scen_levels
 
 input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
+# simulation output (raw wide table) the bases are built on
+output_path <- cfg$data_sim_input
+
 # Data paths
-emul_path <- cfg$data_emulators_dir
+emul_path <- cfg$data_emulators_bases_dir   # em_*_base.rds basis emulators live in emulators/bases/
 valid_plot_path <- cfg$data_validation_plots_dir
 valid_model_path <- cfg$data_validation_models_dir
 design_path <- cfg$data_designs_dir
@@ -126,12 +129,12 @@ for (var in output_vars) {
   
 
 # Save dictionary
-saveRDS(DataBasis_dict, file = paste0(bases_path, "DataBasis_dict.rds"))
+saveRDS(DataBasis_dict, file = DataBasis_path)
 
 
 
 # Build emulators ---------------------------------------------------------
-DataBasis_dict <- readRDS(paste0(design_path, "DataBasis_dict.rds"))
+DataBasis_dict <- readRDS(DataBasis_path)
 
 
 # # Define whether to split data for validation

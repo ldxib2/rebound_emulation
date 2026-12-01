@@ -258,17 +258,17 @@ dev.off()
 # in the OAT style above: every input AND interaction ranked, heatmapped across
 # the Diff outputs (circles = main effects, triangles = interactions).
 
-# which Diff outputs to include (single-output emulators, as in prediction_3_qmc.R)
+# which Diff outputs to include (single-output emulators, as in pred_qmc.R)
 diff_outputs <- c("em_Diff_GtCO2", "em_Diff_EngDem_PJ", "em_Diff_GDP")
 
 # knobs
-n_sample <- 50000L   # design points to use (qmc_design.csv holds 2^17)
+n_sample <- 50000L   # design points to use (des_qmc.csv holds 2^17)
 seed     <- 123
 trace    <- FALSE
 
 # design over the full input space (inputs are rescaled to the unit cube [0,1]^d,
-# so the QMC design in designs/qmc_design.csv IS the full input space)
-design_path <- file.path(cfg$data_designs_dir, "qmc_design.csv")
+# so the QMC design in designs/des_qmc.csv IS the full input space)
+design_path <- cfg$data_design_qmc
 if (file.exists(design_path)) {
   design <- read.csv(design_path)
 } else {

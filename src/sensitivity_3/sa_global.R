@@ -6,7 +6,7 @@ source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 
 ## ---- Config ----------------------------------------------------------------
 data_path    <- file.path(cfg$data_predictions_dir, "preds_qmc_GtCO2.csv")
-emulator_dir <- cfg$data_emulators_dir
+emulator_dir <- cfg$data_emulators_gams_dir   # bam_/gam_ surrogate models live in emulators/gams/
 fig_dir      <- cfg$data_figures_dir
 sampler      <- cfg$vars$sampler
 emulator_id  <- "em_Diff_GtCO2"
@@ -55,7 +55,7 @@ load_or_fit <- function(path, fit, ...) {
   m
 }
 
-b <- load_or_fit(file.path(emulator_dir, paste0("bam_model", emulator_id, ".rds")), bam, f, data = samp,
+b <- load_or_fit(file.path(emulator_dir, paste0("bam_model_", emulator_id, ".rds")), bam, f, data = samp,
                  method = "fREML", discrete = TRUE, select = TRUE,
                  nthreads = max(1, parallel::detectCores() - 1),
                  control = gam.control(trace = trace))

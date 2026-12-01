@@ -10,6 +10,7 @@
 
         "code_imported_code_dir": "imported_code",
         "code_uq_file": "imported_code/UQ/Gasp.R",
+        "code_data_outputs_dir": "plot_5/data_outputs",
 
         "data_scenarios_dir": "scenarios",
         "data_scen_levels": "scenarios/lhc_scenarios.csv",
@@ -21,7 +22,6 @@
         "data_emulators_dir": "emulators/",
         "data_emulators_single_dir": "emulators/single/",
         "data_emulators_bases_dir": "emulators/bases/",
-        "data_emulators_gams_dir": "emulators/gams/",
         "data_emulators_gams_dir": "emulators/gams/",
 
         "data_predictions_dir": "predictions/",

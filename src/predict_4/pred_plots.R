@@ -1,6 +1,6 @@
-# src/predict/pred_plots.R ---------------------------------------------------------
+# src/predict_4/pred_plots.R ---------------------------------------------------------
 # Predictions needed by the Python plotting script
-# src/plot/plot_preds.py -- the drop-in Python replacement for
+# src/plot_5/plot_preds.py -- the drop-in Python replacement for
 # plot_sobol.py, which tried to evaluate the R .rds emulators from Python.
 #
 # The .rds emulators can only be evaluated in R (readRDS + PredictGasp, see
@@ -18,15 +18,15 @@
 #   plot_scenario_preds.csv     - var_pd grid x scenario levels of var_map_x
 #                                 (+ reb_level column)
 #   plot_combined_preds.csv     - global scenario predictions + policy factor
-#                                 columns (input for the plots_all.ipynb
+#                                 columns (input for the plots_old_source.ipynb
 #                                 emissions KDE plot; only when make_combined)
 #
 # The Sobol-index CSV behind the bar chart (1_sobol_bar.png) is NOT produced
-# here: it is written by sensitivity/sa_global.R to the figures dir and read
+# here: it is written by sensitivity_3/sa_global.R to the figures dir and read
 # directly by the Python script.
 #
 # Usage:
-#   Rscript src/predict/pred_plots.R
+#   Rscript src/predict_4/pred_plots.R
 # -------------------------------------------------------------------------------
 
 library(lhs)
@@ -34,7 +34,7 @@ library(this.path)
 library(dplyr)
 library(ggplot2)
 
-# Paths & setup: source setup_paths.R (same pattern as the other predict/ scripts)
+# Paths & setup: source setup_paths.R (same pattern as the other predict_4/ scripts)
 source(file.path(this.path::this.dir(), "..", "setup_paths.R"))
 source_uq()   # sources Gasp.R (PredictGasp) from imported_code, then restores wd
 
@@ -204,7 +204,7 @@ write.csv(predict_design(scen_design),
 message("Wrote plot_pd_preds.csv, plot_interaction_preds.csv, plot_scenario_preds.csv to ",
         output_dir)
 
-# ---- Combined scenario predictions (input for the plots_all.ipynb KDE plot) ----
+# ---- Combined scenario predictions (input for the plots_old_source.ipynb KDE plot) ----
 # Same global design as pred.R: rebound params on a 0 / 0.5 / 1 grid,
 # power params LHS-sampled; then the policy factors from the original
 # plotting_4.R (now archived in Emulation/4_chop/) are added.

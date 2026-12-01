@@ -37,7 +37,7 @@ format_path <- file.path(sim_data, "raw_data_long.csv")
 input_path_rescaled <- paste0(tools::file_path_sans_ext(input_path), "_rescaled.csv")
 
 # Data paths
-emul_path <- cfg$data_emulators_dir
+emul_path <- cfg$data_emulators_single_dir   # single-output em_*.rds live in emulators/single/
 valid_plot_path <- cfg$data_validation_plots_dir
 valid_model_path <- cfg$data_validation_models_dir
 

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import qmc
 
-# Paths resolve relative to this file (src/design/), not the cwd,
+# Paths resolve relative to this file (src/design_1/), not the cwd,
 # so the script works no matter where it is run from. The output directory comes
 # from the config ("paths"."code_data_outputs_dir"), overridable with --outdir.
 CODE_DIR = Path(__file__).resolve().parent.parent            # src

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import qmc
 
-# Paths resolve relative to this file (src/design/), not the cwd.
+# Paths resolve relative to this file (src/design_1/), not the cwd.
 CODE_DIR = Path(__file__).resolve().parent.parent            # src
 REPO_ROOT = CODE_DIR.parent                                   # rebound_emulation
 CONFIG_PATH = REPO_ROOT / "config" / "config.json"

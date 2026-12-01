@@ -1,5 +1,5 @@
 
-# prediction_3_qmc.R -----------------------------------------------------------
+# pred_qmc.R -------------------------------------------------------------------
 # Predictions from the trained single-output emulators on a quasi-Monte Carlo
 # (Sobol) design covering the WHOLE input space.
 #
@@ -7,14 +7,15 @@
 # params in [0,1]), so a QMC design in the unit cube [0,1]^d IS the full input space.
 #
 # Outputs (under cfg$data_predictions_dir / cfg$data_figures_dir from config.json "paths"):
-#   qmc_design.csv        - the input design itself
+#   des_qmc.csv           - the input design itself (cfg$data_design_qmc)
 #   preds_qmc.csv         - inputs + prediction (+ sd/CI) per emulator
 #   qmc_design_dist.png   - marginals of the design
 #   preds_qmc_dist.png    - prediction distribution per emulator
 #
 # preds_qmc.csv has the same shape as the other preds_*.csv files
 # (inputs..., prediction, emulator, sample_id) plus pred_sd/lower95/upper95,
-# so plotting_4.R / plots_all.ipynb / gsa_gen.R can read it directly.
+# so Emulation/4_chop/plotting_4.R / plot_5/plots_old_source.ipynb /
+# sensitivity_3/sa_global.R can read it directly.
 
 # Load libraries ---------------------------------------------------------------
 library(lhs)        # only used as fallback sampler
@@ -48,7 +49,7 @@ emulator_uncertainty <- "NO"        # "NO" = emulator mean; "YES" = sample N(mea
 design_method <- match.arg(toupper(design_method), c("QMC", "LHS"))
 tag           <- tolower(design_method)                 # "qmc" or "lhs"
 out_preds     <- paste0("preds_", tag, ".csv")          # preds_qmc.csv / preds_lhs.csv
-out_design    <- paste0(tag, "_design.csv")             # qmc_design.csv / lhs_design.csv
+out_design    <- if (tag == "qmc") basename(cfg$data_design_qmc) else paste0(tag, "_design.csv")  # des_qmc.csv / lhs_design.csv
 # -------------------------------------------------------------------------------
 
 # Input parameter names (drop scenario id)
@@ -114,7 +115,7 @@ for (selection in emulator_selections) {
   message("Predicting: ", selection)
   emulator <- readRDS(paste0(emul_path, selection, ".rds"))
 
-  # Design must contain the emulator's active inputs by name; qmc_design has all params
+  # Design must contain the emulator's active inputs by name; the QMC design has all params
   pred <- PredictGasp(design, emulator)
 
   if (emulator_uncertainty == "YES") {

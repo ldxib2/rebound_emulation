@@ -1,7 +1,7 @@
 # src/setup_paths.R -------------------------------------------------------------
 # Single entry point for path configuration. Source this at the TOP of every
 # script instead of hand-rolled setwd()/source() blocks. Scripts live in
-# subfolders of this dir (design/, plot/, predict/, sensitivity/, train/), so:
+# subfolders of this dir (design_1/, train_2/, sensitivity_3/, predict_4/, plot_5/), so:
 #
 #   source(file.path(this.path::this.dir(), "..", "setup_paths.R"))  # from a subfolder
 #   source(file.path(this.path::this.dir(), "setup_paths.R"))       # from src itself
@@ -15,7 +15,7 @@
 #   "code_*": ...                  - relative to code_dir, e.g.
 #     "code_imported_code_dir": "imported_code",
 #     "code_uq_file": "imported_code/UQ/Gasp.R",
-#     "code_data_outputs_dir": "plot/data_outputs"
+#     "code_data_outputs_dir": "plot_5/data_outputs"
 #   "data_*": ...                  - relative to data_dir, e.g.
 #     "data_sim_dir": "simulation_data/",
 #     "data_scen_levels": "scenarios/lhc_scenarios.csv",
