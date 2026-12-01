@@ -1,6 +1,9 @@
 # Virtual environments
 venv/
 
+# Agents
+repo-analyst/
+
 # Data files (big)
 Emulation/data/predictions/
 
