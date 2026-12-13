@@ -17,12 +17,11 @@
         "data_sim_dir": "simulation_data/",
         "data_sim_input": "simulation_data/raw_data_wide.csv",
         "data_designs_dir": "designs/",
-        "data_design_qmc": "designs/des_qmc.csv",
         "data_bases_dir": "bases/",
         "data_emulators_dir": "emulators/",
-        "data_emulators_single_dir": "emulators/single/",
-        "data_emulators_bases_dir": "emulators/bases/",
-        "data_emulators_gams_dir": "emulators/gams/",
+        "data_emulators_single_dir": "single/",
+        "data_emulators_bases_dir": "bases/",
+        "data_emulators_gams_dir": "gams/",
 
         "data_predictions_dir": "predictions/",
         "data_figures_dir": "figures/",
@@ -44,9 +43,11 @@
     },
 
     "vars": {
-        "id_col": "scenario",
-        "sampler_design": "LHS",
-        "sampler_sa": "QMC"
+        "id_col": "scenario"    
+    },
 
+    "sa": {
+        "sampler_design": ["QMC", "LHS"],
+        "emulator_type": ["single"] 
     }
 }
